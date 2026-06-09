@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbit · JSON Spawner</title>
+<style>
+  :root { --purple:#9b30ff; --bg:#0a0a12; --panel:#14141f; --text:#e8e8ff; }
+  * { box-sizing:border-box; font-family:Consolas,Menlo,monospace; }
+  body { background:var(--bg); color:var(--text); margin:0; padding:28px; }
+  h1 { color:var(--purple); margin:0; font-size:34px; letter-spacing:2px; }
+  .sub { color:#9aa0c0; margin:4px 0 22px; }
+  textarea { width:100%; height:260px; background:var(--panel); color:var(--text);
+             border:1px solid var(--purple); border-radius:8px; padding:12px; font-size:13px; resize:vertical; }
+  button { background:var(--purple); color:#fff; border:0; border-radius:8px; padding:11px 18px;
+           font-size:14px; font-weight:bold; cursor:pointer; margin:10px 8px 0 0; }
+  button.alt { background:var(--panel); border:1px solid var(--purple); }
+  pre { background:#000; border:1px solid #2a2a40; border-radius:8px; padding:12px; overflow:auto;
+        white-space:pre-wrap; word-break:break-all; color:#b9f; }
+  .files { color:#9aa0c0; font-size:12px; margin-top:18px; }
+  .ok { color:#3fd17a; }
+</style>
+</head>
+<body>
+  <h1>ORBIT · JSON Spawner</h1>
+  <div class="sub">Paste a loadout JSON, hit <b>Generate</b>, copy the command into the Frida (Orbit) window, press Enter — it spawns at your right hand.</div>
+
+  <textarea id="json" placeholder='{ "rightHand": { "itemID": "item_backpack_large_base", "children": [ ... ] } }'></textarea>
+  <div>
+    <button onclick="gen()">Generate command</button>
+    <button class="alt" onclick="copyCmd()">Copy command</button>
+    <button class="alt" onclick="loadExample()">Load example</button>
+  </div>
+
+  <h3 style="margin-top:22px;">Command to paste into Frida:</h3>
+  <pre id="out">loadJSON({ ... })</pre>
+  <div id="status"></div>
+
+  <div class="files">
+    Your loadout files live in <b>Orbit for Ac\loadouts\</b> — open one in Notepad, copy its
+    contents, paste above. Examples copied in: giveaway_bag_modified.json, shredders_alot.json,
+    ooo 444 Maker.json, [UD]ALOTOFHELLCRYSTALS.json
+  </div>
+
+<script>
+function gen(){
+  const raw = document.getElementById('json').value.trim();
+  const out = document.getElementById('out');
+  const st = document.getElementById('status');
+  if(!raw){ st.textContent="Paste some JSON first."; return; }
+  try {
+    const obj = JSON.parse(raw);
+    out.textContent = "loadJSON(" + JSON.stringify(obj) + ")";
+    st.innerHTML = "<span class='ok'>Valid JSON.</span> Copy the command above into the Frida window.";
+  } catch(e){
+    out.textContent = "loadJSON('" + raw.replace(/'/g,"\\'") + "')";
+    st.textContent = "Couldn't parse as JSON (using raw string form). Error: " + e.message;
+  }
+}
+function copyCmd(){
+  const t = document.getElementById('out').textContent;
+  navigator.clipboard.writeText(t).then(()=>{ document.getElementById('status').innerHTML="<span class='ok'>Copied!</span> Paste into Frida + Enter."; });
+}
+function loadExample(){
+  document.getElementById('json').value = JSON.stringify({
+    rightHand: { itemID: "item_backpack_large_base", children: [
+      { itemID: "item_egg", colorHue:0, colorSaturation:0, state:0, ammo:0, scaleModifier:0 },
+      { itemID: "item_egg", colorHue:0, colorSaturation:0, state:0, ammo:0, scaleModifier:0 }
+    ]}
+  }, null, 2);
+  gen();
+}
+</script>
+</body>
+</html>
